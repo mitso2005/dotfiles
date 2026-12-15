@@ -24,7 +24,7 @@ Setup adds the loader to `~/.bashrc` and selects the local SSH aliases. Open a n
 
 The Bosphorus skyline animates above the first prompt in a local interactive Bash terminal. Type as usual. The animation loops until you submit your first command, then it freezes before that command runs. It shows the selected home or work profile, the Ubuntu environment, available RAM, and disk space. Resizing the terminal or pressing `Ctrl+C` also ends playback.
 
-The animation runs offline with Bun or Node.js. Terminals without either runtime or enough space show the static `banner.txt` instead. Set `DOTFILES_NO_ANIMATION=1` before sourcing `load.bash` to always use that static banner. SSH sessions stay quiet. Run `banner` to print the static art on demand.
+The animation runs offline with Bun or Node.js. SSH sessions, small terminals, and terminals without either runtime go straight to the prompt. Set `DOTFILES_NO_ANIMATION=1` before sourcing `load.bash` to skip the animation. Run `banner` to replay the skyline on demand.
 
 The animation uses [Bosphorus Mosque Skyline by ASCII Magic](https://www.ascii-magic.com/ascii/bosphorus-mosque-skyline). The scene and drawing utilities are from [ASCII Magic revision `b324cb0`](https://github.com/kailashsr38/ascii-magic-art/tree/b324cb0c60b38cadbf02659b1d3d9d6af2d0a4e1), with its [MIT license](banner-art/LICENSE).
 
@@ -64,10 +64,11 @@ Keep the real mappings in that local file. To use a different projects root, set
 | `gl` | Show the last 12 commits for the current branch |
 | `gb` / `gsw <branch>` | List / switch branches |
 | `gnb <branch>` | Create and switch to a new branch, starting at `HEAD` by default |
-| `gf` / `gpl` | Fetch / fast-forward-only pull |
-| `gp` | Push the current branch. The first default push sets its upstream. |
+| `gf` | Fetch |
+| `gp` / `gpl` | Fast-forward-only pull |
+| `gpush` | Push the current branch. The first default push sets its upstream. |
 
-For example, `gnb feat/search` creates and selects a new branch. After committing, run `gp`. With a normal `origin` remote, it publishes `feat/search` and starts tracking `origin/feat/search`. The Git push settings apply to this shortcut. [Git push settings](https://git-scm.com/docs/git-config#Documentation/git-config.txt-pushautoSetupRemote)
+For example, `gnb feat/search` creates and selects a new branch. After committing, run `gpush`. With a normal `origin` remote, it publishes `feat/search` and starts tracking `origin/feat/search`. The Git push settings apply to this shortcut. [Git push settings](https://git-scm.com/docs/git-config#Documentation/git-config.txt-pushautoSetupRemote)
 
 A prompt like `app [main] @a1b2c3d [!1 +2 ?1 ^2]` shows the directory, branch, current commit, one modified file, two staged files, one untracked file, and two commits ahead of the tracking branch. `v1` means one commit behind. The ahead and behind counts use the local tracking reference, which updates when you fetch. `gl` shows recent commit hashes and subjects. [Starship Git modules](https://starship.rs/config/#git-status)
 
