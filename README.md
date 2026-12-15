@@ -65,10 +65,10 @@ Keep the real mappings in that local file. To use a different projects root, set
 | `gb` / `gsw <branch>` | List / switch branches |
 | `gnb <branch>` | Create and switch to a new branch, starting at `HEAD` by default |
 | `gf` | Fetch |
-| `gp` / `gpl` | Fast-forward-only pull |
-| `gpush` | Push the current branch. The first default push sets its upstream. |
+| `gpl` | Fast-forward-only pull |
+| `gp` | Push the current branch. The first default push sets its upstream. |
 
-For example, `gnb feat/search` creates and selects a new branch. After committing, run `gpush`. With a normal `origin` remote, it publishes `feat/search` and starts tracking `origin/feat/search`. The Git push settings apply to this shortcut. [Git push settings](https://git-scm.com/docs/git-config#Documentation/git-config.txt-pushautoSetupRemote)
+For example, `gnb feat/search` creates and selects a new branch. After committing, run `gp`. With a normal `origin` remote, it publishes `feat/search` and starts tracking `origin/feat/search`. The Git push settings apply to this shortcut. [Git push settings](https://git-scm.com/docs/git-config#Documentation/git-config.txt-pushautoSetupRemote)
 
 A prompt like `app [main] @a1b2c3d [!1 +2 ?1 ^2]` shows the directory, branch, current commit, one modified file, two staged files, one untracked file, and two commits ahead of the tracking branch. `v1` means one commit behind. The ahead and behind counts use the local tracking reference, which updates when you fetch. `gl` shows recent commit hashes and subjects. [Starship Git modules](https://starship.rs/config/#git-status)
 
