@@ -1,0 +1,25 @@
+# Personal agent instructions
+
+These apply to every project. A project's own instructions add to them.
+
+## Git
+- Never push to a remote repository or otherwise change one, by any route. This includes `git push` in any form, `gh`, and GitHub connectors or MCP tools. Leave that to the user.
+- Commit only when the user asks.
+- Commits must use the configured Git identity, `mitso2005`, as both author and committer. Never override the name or email.
+- Never credit Claude, Codex or any other AI tool in a commit or pull request. No co-author trailers and no "Generated with" lines.
+- Check `git status` before editing and preserve existing work.
+
+## Working method
+- Read the project's README, manifests and lockfiles, then use the tools, versions and package manager it declares.
+- Follow existing conventions and reuse existing code. Keep changes focused on the task.
+- Add a dependency only when the task needs it.
+- When documentation conflicts with code, configuration or tests, mention it and treat the implementation as evidence of current behaviour.
+
+## Secrets
+- Never commit, print or log credentials, tokens or `.env` contents. Use placeholders in examples and dummy data in tests.
+
+## Verification
+- Run the relevant checks before calling work complete. Report what you ran and the result, and never claim a check passed if it was not run.
+
+## Machine-specific instructions
+- If `~/.config/dotfiles/AGENTS.local.md` exists, is not empty and is not already loaded, read it before starting work.

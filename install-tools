@@ -29,7 +29,7 @@ case ":$PATH:" in
 esac
 
 packages=()
-for entry in git:git ssh:openssh-client gh:gh rg:ripgrep tmux:tmux curl:curl; do
+for entry in git:git ssh:openssh-client gh:gh rg:ripgrep tmux:tmux curl:curl python3:python3; do
     if ! command -v "${entry%%:*}" >/dev/null; then
         packages+=("${entry#*:}")
     fi
@@ -70,7 +70,7 @@ if "$install_tailscale"; then
     install_tool tailscale https://tailscale.com/install.sh sh
 fi
 
-tools=(git ssh starship codex claude gh rg tmux)
+tools=(git ssh starship codex claude gh rg tmux python3)
 if "$install_tailscale"; then
     tools+=(tailscale)
 fi
@@ -80,3 +80,61 @@ for tool in "${tools[@]}"; do
     printf '  %-10s %s\n' "$tool" "$path"
 done
 printf '\nOpen a new terminal or run dotreload if the dotfiles are already loaded.\n'
+
+install_extensions() {
+    local code_path kernel installed extension repo
+    local requested=() failures=()
+    if ! code_path=$(type -P code); then
+        printf 'VS Code CLI unavailable. Skipping extensions.\n'
+        return
+    fi
+
+    kernel=$(uname -r)
+    if [[ -n ${WSL_DISTRO_NAME-} || ${kernel,,} == *microsoft* || ${kernel,,} == *wsl* ]]; then
+        # The Windows launcher can fall back to the Windows extension host.
+        if [[ $code_path != */bin/remote-cli/code || ! -S ${VSCODE_IPC_HOOK_CLI-} ]]; then
+            printf 'To install WSL extensions, rerun install-tools from a VS Code WSL terminal.\n'
+            return
+        fi
+    fi
+
+    if ! installed=$(code --list-extensions); then
+        printf 'Could not list VS Code extensions. Skipping extension installation.\n' >&2
+        return 1
+    fi
+    repo=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+    while IFS= read -r extension || [[ -n $extension ]]; do
+        if [[ -z $extension ]] || grep -Fxiq -- "$extension" <<< "$installed"; then
+            continue
+        fi
+        if code --install-extension "$extension"; then
+            requested+=("$extension")
+        else
+            failures+=("$extension")
+        fi
+    done < "$repo/vscode/extensions.txt"
+
+    # The remote CLI can report an installation error while exiting successfully.
+    local verify_failed=0
+    if (( ${#requested[@]} > 0 )); then
+        if installed=$(code --list-extensions); then
+            for extension in "${requested[@]}"; do
+                if ! grep -Fxiq -- "$extension" <<< "$installed"; then
+                    failures+=("$extension")
+                fi
+            done
+        else
+            printf 'Could not verify VS Code extension installs:\n' >&2
+            printf '  %s\n' "${requested[@]}" >&2
+            verify_failed=1
+        fi
+    fi
+    if (( ${#failures[@]} > 0 )); then
+        printf 'Failed VS Code extension installs:\n' >&2
+        printf '  %s\n' "${failures[@]}" >&2
+        return 1
+    fi
+    return "$verify_failed"
+}
+
+install_extensions

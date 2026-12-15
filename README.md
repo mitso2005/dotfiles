@@ -1,32 +1,35 @@
 # Ubuntu dotfiles
 
-Use the same checkout on both Ubuntu machines. Starship shows Git state in the prompt, and Bash loads the aliases and banner. Keep `uv`, Bun, Codex, and Claude Code in your normal PATH. Each project owns its Python version, dependency lockfiles, and SvelteKit or Tailwind settings.
+Use the same checkout on native Ubuntu and Ubuntu on WSL. Starship shows Git state in the prompt, and Bash loads the aliases and banner.
 
 ## Setup
 
-Put this directory at `~/.dotfiles`. The prompt uses ASCII symbols and works with a standard terminal font. For a matching terminal palette, use plum `#21182B` for the background, parchment `#F3E7D3` for text, and gold `#E7BF72` for accents.
-
-On the personal machine, run:
+On a fresh Ubuntu account, install Git and the OpenSSH client if needed.
 
 ```bash
-bash "$HOME/.dotfiles/setup" home
+sudo apt-get update
+sudo apt-get install git openssh-client
 ```
 
-On the work machine, run:
+For an SSH clone, use an existing GitHub key or create one with `ssh-keygen -t ed25519`. Add the public key (the `.pub` file) to GitHub under **Settings → SSH and GPG keys**, then check the connection with `ssh -T git@github.com`. The default key path works without an SSH config file. [GitHub SSH setup](https://docs.github.com/en/authentication/connecting-to-github-with-ssh)
+
+Replace `OWNER/REPOSITORY` with the GitHub path of this repository, then run the following on Ubuntu.
 
 ```bash
-bash "$HOME/.dotfiles/setup" work
+git clone git@github.com:OWNER/REPOSITORY.git "$HOME/.dotfiles"
+bash "$HOME/.dotfiles/install-tools"
+bash "$HOME/.dotfiles/setup"
 ```
 
-Setup adds the loader to `~/.bashrc` and selects the local SSH aliases. Open a new terminal or load the current session with `source "$HOME/.dotfiles/load.bash"`. Run `dotreload` after editing `load.bash`. Starship reads `starship.toml` from this checkout.
+Open a new terminal. Setup adds the loader to `~/.bashrc` and prints the paths of any backups it creates. To load the current session, run `source "$HOME/.dotfiles/load.bash"`. Run `dotreload` after editing `load.bash`. Starship reads `starship.toml` from this checkout. The prompt uses ASCII symbols and works with a standard terminal font. For a matching terminal palette, use plum `#21182B` for the background, parchment `#F3E7D3` for text, and gold `#E7BF72` for accents.
 
 ## Startup banner
 
-The Bosphorus skyline animates above the first prompt in a local interactive Bash terminal. Type as usual. The animation loops until you submit your first command, then it freezes before that command runs. It shows the selected home or work profile, the Ubuntu environment, available RAM, and disk space. Resizing the terminal or pressing `Ctrl+C` also ends playback.
+The Bosphorus skyline animates above the first prompt in a local interactive Bash terminal. Type as usual. The animation loops until you submit your first command, then it freezes before that command runs. It shows the computer's hostname, the Ubuntu environment, available RAM, and disk space. Resizing the terminal or pressing `Ctrl+C` also ends playback.
 
-The animation runs offline with Bun or Node.js. SSH sessions, small terminals, and terminals without either runtime go straight to the prompt. Set `DOTFILES_NO_ANIMATION=1` before sourcing `load.bash` to skip the animation. Run `banner` to replay the skyline on demand.
+The banner runs offline and needs Node.js. If the loader finds no compatible runtime, Bash skips the banner and goes straight to the prompt. Small terminals and SSH sessions also skip it at startup. Set `DOTFILES_NO_ANIMATION=1` before sourcing `load.bash` to skip the animation. Run `banner` to replay the skyline on demand.
 
-The animation uses [Bosphorus Mosque Skyline by ASCII Magic](https://www.ascii-magic.com/ascii/bosphorus-mosque-skyline). The scene and drawing utilities are from [ASCII Magic revision `b324cb0`](https://github.com/kailashsr38/ascii-magic-art/tree/b324cb0c60b38cadbf02659b1d3d9d6af2d0a4e1), with its [MIT license](banner-art/LICENSE).
+The animation uses [Bosphorus Mosque Skyline by ASCII Magic](https://www.ascii-magic.com/ascii/bosphorus-mosque-skyline). The scene and drawing utilities are from [ASCII Magic revision `b324cb0`](https://github.com/kailashsr38/ascii-magic-art/tree/b324cb0c60b38cadbf02659b1d3d9d6af2d0a4e1), with its [MIT license](banner/art/LICENSE).
 
 ## Install tools once
 
@@ -36,7 +39,7 @@ Run this from Ubuntu as your regular user:
 bash "$HOME/.dotfiles/install-tools"
 ```
 
-It installs Git, the OpenSSH client, GitHub CLI (`gh`), ripgrep (`rg`), and tmux through Ubuntu's package manager. It uses the official installers for Starship, Codex, Claude Code, and Tailscale. It checks your PATH for each tool and skips tools that are already available. System packages may request `sudo`. You can run the command again if an install fails partway through.
+It installs Git, the OpenSSH client, GitHub CLI (`gh`), ripgrep (`rg`), tmux, curl, and Python 3 through Ubuntu's package manager. It uses the official installers for Starship, Codex, Claude Code, and Tailscale. It checks your PATH for each tool and skips tools that are already available. System packages may request `sudo`. You can run the command again if an install fails partway through.
 
 If Windows already handles Tailscale for your WSL environment, use `bash "$HOME/.dotfiles/install-tools" --skip-tailscale`. Tailscale recommends running on the Windows host alone in that configuration. When you need Ubuntu itself to join a tailnet, run `sudo tailscale up` after installation and sign in. Run `gh auth login`, `codex`, or `claude` when you want to sign in to those tools. [Tailscale on WSL](https://tailscale.com/docs/install/windows/wsl2) · [Starship](https://starship.rs/guide/) · [Codex CLI](https://learn.chatgpt.com/docs/codex/cli) · [Claude Code](https://code.claude.com/docs/en/setup)
 
@@ -74,26 +77,45 @@ A prompt like `app [main] @a1b2c3d [!1 +2 ?1 ^2]` shows the directory, branch, c
 
 ## Git identity
 
-For a fresh Ubuntu account, copy your GitHub-provided `noreply` address from [GitHub email settings](https://github.com/settings/emails). To use that identity by default for Git in Ubuntu, replace the placeholders locally:
-
-```bash
-git config --global user.name 'YOUR-GITHUB-USERNAME'
-git config --global user.email 'YOUR-GITHUB-NOREPLY-ADDRESS'
-```
-
-For a single repository, run these in its checkout with `--local` in place of `--global`. The setup script leaves identity and credential settings to each machine. [GitHub commit email settings](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address)
-
-## Home and work SSH aliases
-
-Both profiles use the same Bash prompt, Git shortcuts, and tools. Setup prepares two local files and selects one with an `active.conf` symlink.
-
-- `~/.config/dotfiles/ssh/home.conf`
-- `~/.config/dotfiles/ssh/work.conf`
-
-Uncomment and customize the examples in the relevant file. Use `home-*` and `work-*` names so destinations are easy to spot. Setup adds one include at the top of `~/.ssh/config` and saves a backup of that file before the first change. To let profile selection control aliases you previously added directly to `~/.ssh/config`, move those entries into the corresponding profile file.
-
-Use `ssh -G home-pve` or `ssh -G work-app` to inspect the effective host and user. Then test the connection from that Ubuntu shell. Profile selection changes the aliases. Reachability still depends on that machine’s DNS, tailnet routes, and access. Keep the real host list, SSH keys, Git credentials, and agent logins on each machine. Use your existing Git identity on both. [OpenSSH config](https://man.openbsd.org/ssh_config) · [Tailscale MagicDNS](https://tailscale.com/docs/features/magicdns)
+Setup sets the global Git identity in Ubuntu to `mitso2005 <164467195+mitso2005@users.noreply.github.com>` for both author and committer. Repository-specific identity settings can override it.
 
 ## Agent instructions
 
-Use `examples/AGENTS.md` as a starting point for each project. Add the confirmed dev, check and test commands, the important directories, and project-specific conventions. Codex reads `AGENTS.md`. Recent Claude Code versions can also read it directly when the project has no Claude instructions taking precedence. If the project uses a `CLAUDE.md`, add `@AGENTS.md` to import the shared instructions, as shown in the example. Keep enduring personal preferences in your user-level agent files. [Codex instructions](https://learn.chatgpt.com/docs/agent-configuration/agents-md) · [Claude Code instructions](https://code.claude.com/docs/en/memory)
+Codex reads [the shared instructions](agents/AGENTS.md) through `~/.codex/AGENTS.md`. Claude Code imports them through `~/.claude/CLAUDE.md`. If a Codex `AGENTS.override.md` exists, it takes precedence. Use `~/.config/dotfiles/AGENTS.local.md` for machine-specific instructions. Claude imports it, and the shared instructions tell Codex to read it when it contains content. Setup copies existing Codex instructions there if the local file is missing or empty and backs up the replaced file. [Codex instructions](https://learn.chatgpt.com/docs/agent-configuration/agents-md) · [Claude Code instructions](https://code.claude.com/docs/en/memory)
+
+To share a skill, add a directory such as `agents/skills/my-skill/` containing `SKILL.md` and rerun setup. Setup links each skill into `~/.agents/skills/` and `~/.claude/skills/`. If the name is taken, setup warns and leaves the existing entry in place.
+
+### Push and attribution
+
+The shared instructions reserve remote repository changes, including opening pull requests, for you. Setup adds the [Codex prefix rule](agents/codex/no-push.rules) under `~/.codex/rules/` and adds Claude Code Bash deny entries for direct `git push` commands. The Codex prefix rule matches `git push` and its arguments. Commands such as `git -C dir push`, `git -c key=value push`, the `gp` alias, and remote changes through connectors fall outside that prefix. The shared instructions cover those routes.
+
+Setup disables Claude's commit and pull request attribution text and session links. Codex removed the older `commit_attribution` setting before version 0.176.0. The shared instructions tell both agents to omit AI credit. [Claude attribution settings](https://code.claude.com/docs/en/settings-reference#attribution) · [Codex attribution removal](https://github.com/openai/codex/pull/22412)
+
+### Impeccable
+
+Install Impeccable as a plugin after signing in to each tool. In Codex, open `/plugins` and select Impeccable, or run `codex plugin add impeccable@openai-curated-remote` from your shell. In Claude Code, it may already be installed through your account. If it is missing from Installed in `/plugin`, run these commands from your shell. Keep plugin-managed skills out of `agents/skills/`. [Codex plugins](https://learn.chatgpt.com/docs/plugins) · [Impeccable install options](https://impeccable.style/docs/)
+
+```bash
+claude plugin marketplace add pbakaus/impeccable
+claude plugin install impeccable@impeccable
+```
+
+## VS Code
+
+Setup links [settings.json](vscode/settings.json) to `~/.vscode-server/data/Machine/settings.json` on WSL or to `~/.config/Code/User/settings.json` on native Ubuntu when VS Code is available or that user directory already exists. Setup backs up existing settings first. In a VS Code WSL window, open **Preferences: Open Remote Settings (JSON)** to check the settings.
+
+`install-tools` installs missing IDs from [extensions.txt](vscode/extensions.txt). On WSL, open a VS Code window connected to Ubuntu and run the installer from its integrated terminal so the CLI uses the WSL extension host. If you ran the installer before opening that window, rerun it from the integrated terminal. [VS Code on WSL](https://code.visualstudio.com/docs/remote/wsl#_managing-extensions)
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| [setup](setup) | Apply user settings, links and the Bash loader |
+| [install-tools](install-tools) | Install shared tools and VS Code extensions |
+| [load.bash](load.bash), [starship.toml](starship.toml) | Shell startup and prompt |
+| [agents/](agents/) | Shared agent instructions, individual skills and Codex push rule |
+| [vscode/](vscode/) | Shared settings and extension IDs |
+| [banner/](banner/) | Banner renderer and its artwork |
+| [.gitattributes](.gitattributes) | LF line endings |
+
+Keep credentials, login state, SSH keys and host aliases, project mappings, employer or project settings, trusted project lists, MCP servers, and approval allowlists on the machine or in the relevant project.

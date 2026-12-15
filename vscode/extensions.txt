@@ -1,0 +1,7 @@
+svelte.svelte-vscode
+ardenivanov.svelte-intellisense
+bradlc.vscode-tailwindcss
+typescriptteam.native-preview
+ms-python.python
+mechatroner.rainbow-csv
+openai.chatgpt

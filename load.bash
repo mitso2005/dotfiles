@@ -96,7 +96,7 @@ __dotfiles_start_animation() {
     [[ -t 0 && -t 1 && ${TERM:-dumb} != dumb && ${DOTFILES_NO_ANIMATION:-0} != 1 ]] || return 1
     local runtime ready parent=$BASHPID
     runtime=$(type -P bun || type -P node) || return 1
-    exec {__dotfiles_animation_fd}< <(exec "$runtime" "$__dotfiles_dir/banner-player.mjs" \
+    exec {__dotfiles_animation_fd}< <(exec "$runtime" "$__dotfiles_dir/banner/player.mjs" \
         "$parent" "${DOTFILES_PROJECTS_DIR:-$HOME/projects}" 2>/dev/null)
     __dotfiles_animation_pid=$!
     if ! read -r -t 1 -u "$__dotfiles_animation_fd" ready || [[ $ready != ready ]]; then

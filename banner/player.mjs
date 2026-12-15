@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import tty from 'node:tty';
-import create, { meta } from './banner-art/pieces/bosphorus-mosque-skyline.js';
+import create, { meta } from './art/pieces/bosphorus-mosque-skyline.js';
 
 const [parentPid, projectsDir] = process.argv.slice(2);
 const terminalFd = fs.openSync('/dev/tty', 'w');
@@ -22,11 +22,7 @@ const ink = Object.fromEntries(Object.entries(meta.palette).map(([key, color]) =
 }));
 
 function footer() {
-    const stats = [];
-    try {
-        const profile = fs.readlinkSync(`${os.homedir()}/.config/dotfiles/ssh/active.conf`);
-        if (profile === 'home.conf' || profile === 'work.conf') stats.push(profile.slice(0, -5));
-    } catch {}
+    const stats = [os.hostname()];
     stats.push(os.release().toLowerCase().includes('wsl') ? 'Ubuntu / WSL' : 'Ubuntu');
     const gib = (bytes) => `${(bytes / 2 ** 30).toFixed(1)} GiB`;
     try {
@@ -38,7 +34,7 @@ function footer() {
         stats.push(`${gib(disk.bavail * disk.bsize)} disk free`);
     } catch {}
     while (stats.join('  |  ').length >= columns && stats.length > 1) stats.pop();
-    return stats.join('  |  ');
+    return stats.join('  |  ').slice(0, columns - 1);
 }
 
 function paint(seconds) {

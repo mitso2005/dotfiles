@@ -1,0 +1,7 @@
+prefix_rule(
+    pattern = ["git", "push"],
+    decision = "forbidden",
+    justification = "Remote repository changes are reserved for the user.",
+    match = ["git push", "git push origin main", "git push --force-with-lease"],
+    not_match = ["git status", "git -C dir push", "git -c key=value push"],
+)
