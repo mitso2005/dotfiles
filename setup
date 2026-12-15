@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# -ne 1 || ( $1 != home && $1 != work ) ]]; then
+    printf 'Usage: bash %s {home|work}\n' "$0" >&2
+    exit 2
+fi
+
+umask 077
+profile=$1
+repo=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+ssh_profiles="$HOME/.config/dotfiles/ssh"
+active_profile="$ssh_profiles/active.conf"
+ssh_config="$HOME/.ssh/config"
+ssh_include='Include ~/.config/dotfiles/ssh/active.conf'
+
+mkdir -p -- "$HOME/.ssh" "$ssh_profiles"
+exec 9>"$ssh_profiles/.setup.lock"
+flock -x 9
+
+if [[ -e $active_profile && ! -L $active_profile ]]; then
+    printf 'Expected a symlink at %s. Move the existing entry before selecting a profile.\n' "$active_profile" >&2
+    exit 1
+fi
+
+for name in home work; do
+    destination="$ssh_profiles/$name.conf"
+    if [[ ! -e $destination && ! -L $destination ]]; then
+        cp -- "$repo/examples/ssh-$name.conf" "$destination"
+    fi
+done
+
+if [[ -L $ssh_config ]]; then
+    ssh_config=$(realpath -e -- "$ssh_config")
+fi
+
+if ! grep -Fxq -- "$ssh_include" "$ssh_config" 2>/dev/null; then
+    updated_config=$(mktemp -- "$ssh_config.dotfiles.XXXXXX")
+    trap 'rm -f -- "$updated_config"' EXIT
+    printf '%s\n\n' "$ssh_include" > "$updated_config"
+    if [[ -e $ssh_config ]]; then
+        cat -- "$ssh_config" >> "$updated_config"
+        backup=$(mktemp -- "$HOME/.ssh/config.before-dotfiles.XXXXXX")
+        cat -- "$ssh_config" > "$backup"
+        printf 'SSH config backup saved to %s\n' "$backup"
+    fi
+    mv -fT -- "$updated_config" "$ssh_config"
+fi
+
+if [[ "$repo/load.bash" -ef "$HOME/.dotfiles/load.bash" ]]; then
+    loader='"$HOME/.dotfiles/load.bash"'
+else
+    printf -v loader '%q' "$repo/load.bash"
+fi
+startup_line="[[ -r $loader ]] && source $loader"
+if ! grep -Fxq -e "$startup_line" -e "source $loader" -- "$HOME/.bashrc" 2>/dev/null; then
+    printf '\n%s\n' "$startup_line" >> "$HOME/.bashrc"
+fi
+
+ln -sfnT -- "$profile.conf" "$active_profile"
+printf 'SSH profile: %s\nEdit aliases in %s/%s.conf\nOpen a new terminal or run: source %s\n' \
+    "$profile" "$ssh_profiles" "$profile" "$loader"

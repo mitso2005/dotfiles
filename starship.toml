@@ -1,0 +1,40 @@
+add_newline = false
+format = '$hostname$directory$git_branch$git_commit$git_state$git_status$line_break$character'
+
+[hostname]
+ssh_only = true
+format = '[$hostname]($style) '
+style = '#D7B5FF'
+
+[directory]
+format = '[$path]($style) '
+style = '#F3E7D3'
+
+[git_branch]
+only_attached = true
+format = '[\[$branch\]]($style) '
+style = 'bold #E7BF72'
+
+[git_commit]
+only_detached = false
+format = '[@$hash]($style) '
+style = '#D7B5FF'
+
+[git_status]
+format = '([\[$all_status$ahead_behind\]]($style) )'
+style = '#E7BF72'
+staged = '+${count} '
+modified = '!${count} '
+untracked = '?${count} '
+conflicted = '=${count} '
+deleted = '-${count} '
+renamed = 'r${count} '
+stashed = 's${count} '
+ahead = '^${count}'
+behind = 'v${count}'
+diverged = '^${ahead_count} v${behind_count}'
+
+[character]
+success_symbol = '[>](bold #E7BF72)'
+error_symbol = '[>](bold #FF7584)'
+vimcmd_symbol = '[<](bold #D7B5FF)'
