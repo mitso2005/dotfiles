@@ -1,9 +1,16 @@
-add_newline = false
-format = '$hostname$directory$git_branch$git_commit$git_state$git_status$line_break$character'
+add_newline = true
+
+format = '$username$hostname$directory$git_branch$git_commit$git_state$git_status$line_break$character'
+
+[username]
+show_always = true
+format = '[$user]($style)'
+style_user = 'bold #D7B5FF'
+style_root = 'bold #FF7584'
 
 [hostname]
-ssh_only = true
-format = '[$hostname]($style) '
+ssh_only = false
+format = '[@$hostname]($style) '
 style = '#D7B5FF'
 
 [directory]
