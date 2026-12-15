@@ -3,6 +3,45 @@
 
 __dotfiles_dir=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P) || return
 
+alias ..='cd ..'
+alias ...='cd ../..'
+alias cdp='p'
+
+cdd() {
+    cd -- "$__dotfiles_dir"
+}
+
+p() {
+    if (( $# > 1 )); then
+        printf 'Usage: p [project]\n' >&2
+        return 2
+    fi
+
+    local root=${DOTFILES_PROJECTS_DIR:-$HOME/projects}
+    local shortcuts="$HOME/.config/dotfiles/projects.conf"
+    local name=${1-} destination key path
+    if [[ -z $name ]]; then
+        cd -- "$root"
+        return
+    fi
+
+    destination=$name
+    if [[ -r $shortcuts ]]; then
+        while read -r key path || [[ -n $key ]]; do
+            if [[ $key == "$name" && $key != \#* && -n $path ]]; then
+                destination=$path
+                break
+            fi
+        done < "$shortcuts"
+    fi
+
+    case $destination in
+        /*) cd -- "$destination" ;;
+        '~/'*) cd -- "$HOME/${destination:2}" ;;
+        *) cd -- "$root/$destination" ;;
+    esac
+}
+
 alias g='git'
 alias gs='git status --short --branch'
 alias ga='git add'

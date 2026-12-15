@@ -20,6 +20,19 @@ bash "$HOME/.dotfiles/setup" work
 
 Setup adds the loader to `~/.bashrc` and selects the local SSH aliases. Open a new terminal or load the current session with `source "$HOME/.dotfiles/load.bash"`. Run `dotreload` after editing `load.bash`. Starship reads `starship.toml` from this checkout. Edit `banner.txt` to swap the artwork and run `banner` to preview it. The banner appears once per local interactive shell and stays quiet over SSH.
 
+## Directory shortcuts
+
+Keep the dotfiles checkout at `~/.dotfiles` and your code under `~/projects`. Use `cdd` for dotfiles, `cdp` or `p` for `~/projects`, `..` for the parent directory, and `...` for two levels up. `p example` opens `~/projects/example` by default.
+
+To give a project a shorter name or jump directly to a subfolder, add a line to your local `~/.config/dotfiles/projects.conf`. Use a shortcut, a space, and then the path. A relative path starts at `~/projects`. Absolute paths and paths starting with `~/` also work. Changes take effect the next time you run `p`.
+
+```text
+docs example-app/docs
+demo ~/other-projects/demo
+```
+
+Keep the real mappings in that local file. To use a different projects root, set `DOTFILES_PROJECTS_DIR` to its absolute path in `~/.bashrc`.
+
 ## Git shortcuts
 
 | Shortcut | Action |
