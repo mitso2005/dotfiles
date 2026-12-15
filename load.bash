@@ -76,7 +76,43 @@ banner() {
     cat -- "$__dotfiles_dir/banner.txt"
 }
 
+__dotfiles_stop_animation() {
+    kill -TERM "$__dotfiles_animation_pid" 2>/dev/null || return 0
+    # Wait for the renderer to restore the terminal before the command writes.
+    read -r -t 1 -u "$__dotfiles_animation_fd" _ || true
+}
+
+__dotfiles_finish_animation() {
+    if [[ -n ${__dotfiles_animation_pid-} ]] && ! kill -0 "$__dotfiles_animation_pid" 2>/dev/null; then
+        exec {__dotfiles_animation_fd}<&-
+        PS0=$__dotfiles_previous_ps0
+        unset __dotfiles_animation_pid __dotfiles_animation_fd __dotfiles_previous_ps0
+    fi
+}
+
+__dotfiles_start_animation() {
+    [[ -t 0 && ${TERM:-dumb} != dumb && ${DOTFILES_NO_ANIMATION:-0} != 1 ]] || return 1
+    local runtime ready parent=$BASHPID
+    runtime=$(type -P bun || type -P node) || return 1
+    exec {__dotfiles_animation_fd}< <(exec "$runtime" "$__dotfiles_dir/banner-player.mjs" \
+        "$parent" "${DOTFILES_PROJECTS_DIR:-$HOME/projects}" 2>/dev/null)
+    __dotfiles_animation_pid=$!
+    if ! read -r -t 1 -u "$__dotfiles_animation_fd" ready || [[ $ready != ready ]]; then
+        kill -TERM "$__dotfiles_animation_pid" 2>/dev/null || true
+        exec {__dotfiles_animation_fd}<&-
+        unset __dotfiles_animation_pid __dotfiles_animation_fd
+        return 1
+    fi
+
+    __dotfiles_previous_ps0=${PS0-}
+    PS0='$(__dotfiles_stop_animation)'$__dotfiles_previous_ps0
+    if [[ $(declare -p PROMPT_COMMAND 2>/dev/null) != 'declare -a '* ]]; then
+        PROMPT_COMMAND=("${PROMPT_COMMAND-}")
+    fi
+    PROMPT_COMMAND+=(__dotfiles_finish_animation)
+}
+
 if [[ -t 1 && -z ${SSH_CONNECTION:-} && -z ${__dotfiles_banner_shown:-} ]]; then
     __dotfiles_banner_shown=1
-    banner
+    __dotfiles_start_animation || banner
 fi

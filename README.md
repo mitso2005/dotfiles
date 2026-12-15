@@ -18,7 +18,15 @@ On the work machine, run:
 bash "$HOME/.dotfiles/setup" work
 ```
 
-Setup adds the loader to `~/.bashrc` and selects the local SSH aliases. Open a new terminal or load the current session with `source "$HOME/.dotfiles/load.bash"`. Run `dotreload` after editing `load.bash`. Starship reads `starship.toml` from this checkout. Edit `banner.txt` to swap the artwork and run `banner` to preview it. The banner appears once per local interactive shell and stays quiet over SSH.
+Setup adds the loader to `~/.bashrc` and selects the local SSH aliases. Open a new terminal or load the current session with `source "$HOME/.dotfiles/load.bash"`. Run `dotreload` after editing `load.bash`. Starship reads `starship.toml` from this checkout.
+
+## Startup banner
+
+The Bosphorus skyline animates above the first prompt in a local interactive Bash terminal. Type as usual. The animation loops until you submit your first command, then it freezes before that command runs. It shows the selected home or work profile, the Ubuntu environment, available RAM, and disk space. Resizing the terminal or pressing `Ctrl+C` also ends playback.
+
+The animation runs offline with Bun or Node.js. Terminals without either runtime or enough space show the static `banner.txt` instead. Set `DOTFILES_NO_ANIMATION=1` before sourcing `load.bash` to always use that static banner. SSH sessions stay quiet. Run `banner` to print the static art on demand.
+
+The animation uses [Bosphorus Mosque Skyline by ASCII Magic](https://www.ascii-magic.com/ascii/bosphorus-mosque-skyline). The scene and drawing utilities are from [ASCII Magic revision `b324cb0`](https://github.com/kailashsr38/ascii-magic-art/tree/b324cb0c60b38cadbf02659b1d3d9d6af2d0a4e1), with its [MIT license](banner-art/LICENSE).
 
 ## Install tools once
 
