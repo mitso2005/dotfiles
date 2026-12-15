@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+    printf 'Usage: bash %s [--skip-tailscale]\n' "$0"
+}
+
+install_tailscale=true
+case ${1-} in
+    --help|-h) usage; exit 0 ;;
+    --skip-tailscale) install_tailscale=false; shift ;;
+esac
+if (( $# != 0 )); then
+    usage >&2
+    exit 2
+fi
+
+source /etc/os-release
+if [[ ${ID-} != ubuntu || $EUID == 0 ]]; then
+    printf 'Run this as your regular Ubuntu user. System packages use sudo when needed.\n' >&2
+    exit 1
+fi
+
+bin_dir="$HOME/.local/bin"
+mkdir -p -- "$bin_dir"
+case ":$PATH:" in
+    *":$bin_dir:"*) ;;
+    *) export PATH="$PATH:$bin_dir" ;;
+esac
+
+packages=()
+for entry in git:git ssh:openssh-client gh:gh rg:ripgrep tmux:tmux curl:curl; do
+    if ! command -v "${entry%%:*}" >/dev/null; then
+        packages+=("${entry#*:}")
+    fi
+done
+if [[ ! -s /etc/ssl/certs/ca-certificates.crt ]]; then
+    packages+=(ca-certificates)
+fi
+if (( ${#packages[@]} > 0 )); then
+    sudo apt-get update
+    sudo apt-get install -y --no-install-recommends "${packages[@]}"
+fi
+
+installer=$(mktemp)
+trap 'rm -f -- "$installer"' EXIT
+
+install_tool() {
+    local tool=$1 url=$2 interpreter=$3
+    shift 3
+    if command -v "$tool" >/dev/null; then
+        printf 'Already available: %s\n' "$tool"
+        return
+    fi
+
+    printf 'Installing %s\n' "$tool"
+    curl -fsSL "$url" -o "$installer"
+    "$interpreter" "$installer" "$@"
+    if ! command -v "$tool" >/dev/null; then
+        printf 'Installation completed but %s is missing from PATH.\n' "$tool" >&2
+        exit 1
+    fi
+}
+
+install_tool starship https://starship.rs/install.sh sh -y -b "$bin_dir"
+CODEX_INSTALL_DIR="$bin_dir" install_tool codex https://chatgpt.com/codex/install.sh sh
+install_tool claude https://claude.ai/install.sh bash stable
+
+if "$install_tailscale"; then
+    install_tool tailscale https://tailscale.com/install.sh sh
+fi
+
+tools=(git ssh starship codex claude gh rg tmux)
+if "$install_tailscale"; then
+    tools+=(tailscale)
+fi
+printf '\nTools available in Ubuntu\n'
+for tool in "${tools[@]}"; do
+    path=$(command -v "$tool")
+    printf '  %-10s %s\n' "$tool" "$path"
+done
+printf '\nOpen a new terminal or run dotreload if the dotfiles are already loaded.\n'

@@ -4,7 +4,7 @@ Use the same checkout on both Ubuntu machines. Starship shows Git state in the p
 
 ## Setup
 
-Put this directory at `~/.dotfiles`. Install [Starship](https://starship.rs/guide/#step-1-install-starship) in Ubuntu and make it available on your PATH. The prompt uses ASCII symbols and works with a standard terminal font. For a matching terminal palette, use plum `#21182B` for the background, parchment `#F3E7D3` for text, and gold `#E7BF72` for accents.
+Put this directory at `~/.dotfiles`. The prompt uses ASCII symbols and works with a standard terminal font. For a matching terminal palette, use plum `#21182B` for the background, parchment `#F3E7D3` for text, and gold `#E7BF72` for accents.
 
 On the personal machine, run:
 
@@ -19,6 +19,18 @@ bash "$HOME/.dotfiles/setup" work
 ```
 
 Setup adds the loader to `~/.bashrc` and selects the local SSH aliases. Open a new terminal or load the current session with `source "$HOME/.dotfiles/load.bash"`. Run `dotreload` after editing `load.bash`. Starship reads `starship.toml` from this checkout. Edit `banner.txt` to swap the artwork and run `banner` to preview it. The banner appears once per local interactive shell and stays quiet over SSH.
+
+## Install tools once
+
+Run this from Ubuntu as your regular user:
+
+```bash
+bash "$HOME/.dotfiles/install-tools"
+```
+
+It installs Git, the OpenSSH client, GitHub CLI (`gh`), ripgrep (`rg`), and tmux through Ubuntu's package manager. It uses the official installers for Starship, Codex, Claude Code, and Tailscale. It checks your PATH for each tool and skips tools that are already available. System packages may request `sudo`. You can run the command again if an install fails partway through.
+
+If Windows already handles Tailscale for your WSL environment, use `bash "$HOME/.dotfiles/install-tools" --skip-tailscale`. Tailscale recommends running on the Windows host alone in that configuration. When you need Ubuntu itself to join a tailnet, run `sudo tailscale up` after installation and sign in. Run `gh auth login`, `codex`, or `claude` when you want to sign in to those tools. [Tailscale on WSL](https://tailscale.com/docs/install/windows/wsl2) · [Starship](https://starship.rs/guide/) · [Codex CLI](https://learn.chatgpt.com/docs/codex/cli) · [Claude Code](https://code.claude.com/docs/en/setup)
 
 ## Directory shortcuts
 

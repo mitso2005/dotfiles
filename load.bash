@@ -3,6 +3,11 @@
 
 __dotfiles_dir=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P) || return
 
+case ":$PATH:" in
+    *":$HOME/.local/bin:"*) ;;
+    *) export PATH="$PATH:$HOME/.local/bin" ;;
+esac
+
 alias ..='cd ..'
 alias ...='cd ../..'
 alias cdp='p'
