@@ -62,7 +62,7 @@ alias gpl='git pull --ff-only'
 alias gp='git -c push.default=simple -c push.autoSetupRemote=true push'
 
 if command -v starship >/dev/null; then
-    export STARSHIP_CONFIG="$__dotfiles_dir/starship.toml"
+    export STARSHIP_CONFIG="$__dotfiles_dir/config/starship.toml"
     if ! declare -F starship_precmd >/dev/null; then
         eval "$(starship init bash)"
     fi

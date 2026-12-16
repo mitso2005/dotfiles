@@ -173,7 +173,7 @@ for skill in "$repo"/agents/skills/*/; do
     done
 done
 
-link_file "$repo/agents/codex/no-push.rules" "$HOME/.codex/rules/no-push.rules"
+link_file "$repo/config/codex/no-push.rules" "$HOME/.codex/rules/no-push.rules"
 
 vscode_dir=
 kernel=$(uname -r)
@@ -193,7 +193,7 @@ if [[ -n $vscode_dir ]]; then
         printf 'Warning: skipping VS Code settings on a Windows mount at %s\n' "$vscode_dir" >&2
     else
         mkdir -p -- "$vscode_dir"
-        link_file "$repo/vscode/settings.json" "$vscode_dir/settings.json"
+        link_file "$repo/config/vscode/settings.json" "$vscode_dir/settings.json"
     fi
 fi
 

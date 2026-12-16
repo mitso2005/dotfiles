@@ -21,5 +21,9 @@ These apply to every project. A project's own instructions add to them.
 ## Verification
 - Run the relevant checks before calling work complete. Report what you ran and the result, and never claim a check passed if it was not run.
 
+## Chat updates
+- After every code change, briefly report in chat what changed, what it fixes or improves, and what it may affect or break.
+- End the update with one concise suggested Conventional Commit subject, such as `feat: add shared settings` or `feat!: move settings paths`.
+
 ## Machine-specific instructions
 - If `~/.config/dotfiles/AGENTS.local.md` exists, is not empty and is not already loaded, read it before starting work.

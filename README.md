@@ -21,7 +21,9 @@ bash "$HOME/.dotfiles/install-tools"
 bash "$HOME/.dotfiles/setup"
 ```
 
-Open a new terminal. Setup adds the loader to `~/.bashrc` and prints the paths of any backups it creates. To load the current session, run `source "$HOME/.dotfiles/load.bash"`. Run `dotreload` after editing `load.bash`. Starship reads `starship.toml` from this checkout. The prompt uses ASCII symbols and works with a standard terminal font. For a matching terminal palette, use plum `#21182B` for the background, parchment `#F3E7D3` for text, and gold `#E7BF72` for accents.
+Open a new terminal. Setup adds the loader to `~/.bashrc` and prints the paths of any backups it creates. To load the current session, run `source "$HOME/.dotfiles/load.bash"`. Run `dotreload` after editing `load.bash`. Starship reads [config/starship.toml](config/starship.toml). The prompt uses ASCII symbols and works with a standard terminal font. For a matching terminal palette, use plum `#21182B` for the background, parchment `#F3E7D3` for text, and gold `#E7BF72` for accents.
+
+If you set up an older checkout, rerun `bash ~/.dotfiles/setup` after updating it and open a new terminal. This refreshes the VS Code settings link and the Starship config path.
 
 ## Startup banner
 
@@ -83,11 +85,13 @@ Setup sets the global Git identity in Ubuntu to `mitso2005 <164467195+mitso2005@
 
 Codex reads [the shared instructions](agents/AGENTS.md) through `~/.codex/AGENTS.md`. Claude Code imports them through `~/.claude/CLAUDE.md`. If a Codex `AGENTS.override.md` exists, it takes precedence. Use `~/.config/dotfiles/AGENTS.local.md` for machine-specific instructions. Claude imports it, and the shared instructions tell Codex to read it when it contains content. Setup copies existing Codex instructions there if the local file is missing or empty and backs up the replaced file. [Codex instructions](https://learn.chatgpt.com/docs/agent-configuration/agents-md) · [Claude Code instructions](https://code.claude.com/docs/en/memory)
 
+After changing code, agents summarize what changed, what it improves, and what it could affect. They end the chat update with a suggested Conventional Commit subject.
+
 To share a skill, add a directory such as `agents/skills/my-skill/` containing `SKILL.md` and rerun setup. Setup links each skill into `~/.agents/skills/` and `~/.claude/skills/`. If the name is taken, setup warns and leaves the existing entry in place.
 
 ### Push and attribution
 
-The shared instructions reserve remote repository changes, including opening pull requests, for you. Setup adds the [Codex prefix rule](agents/codex/no-push.rules) under `~/.codex/rules/` and adds Claude Code Bash deny entries for direct `git push` commands. The Codex prefix rule matches `git push` and its arguments. Commands such as `git -C dir push`, `git -c key=value push`, the `gp` alias, and remote changes through connectors fall outside that prefix. The shared instructions cover those routes.
+The shared instructions reserve remote repository changes, including opening pull requests, for you. Setup adds the [Codex prefix rule](config/codex/no-push.rules) under `~/.codex/rules/` and adds Claude Code Bash deny entries for direct `git push` commands. A compatibility symlink keeps existing Codex rule links working after an update. The Codex prefix rule matches `git push` and its arguments. Commands such as `git -C dir push`, `git -c key=value push`, the `gp` alias, and remote changes through connectors fall outside that prefix. The shared instructions cover those routes.
 
 Setup disables Claude's commit and pull request attribution text and session links. Codex removed the older `commit_attribution` setting before version 0.176.0. The shared instructions tell both agents to omit AI credit. [Claude attribution settings](https://code.claude.com/docs/en/settings-reference#attribution) · [Codex attribution removal](https://github.com/openai/codex/pull/22412)
 
@@ -102,9 +106,9 @@ claude plugin install impeccable@impeccable
 
 ## VS Code
 
-Setup links [settings.json](vscode/settings.json) to `~/.vscode-server/data/Machine/settings.json` on WSL or to `~/.config/Code/User/settings.json` on native Ubuntu when VS Code is available or that user directory already exists. Setup backs up existing settings first. In a VS Code WSL window, open **Preferences: Open Remote Settings (JSON)** to check the settings.
+Setup links [settings.json](config/vscode/settings.json) to `~/.vscode-server/data/Machine/settings.json` on WSL or to `~/.config/Code/User/settings.json` on native Ubuntu when VS Code is available or that user directory already exists. Setup backs up existing settings first. In a VS Code WSL window, open **Preferences: Open Remote Settings (JSON)** to check the settings.
 
-`install-tools` installs missing IDs from [extensions.txt](vscode/extensions.txt). On WSL, open a VS Code window connected to Ubuntu and run the installer from its integrated terminal so the CLI uses the WSL extension host. If you ran the installer before opening that window, rerun it from the integrated terminal. [VS Code on WSL](https://code.visualstudio.com/docs/remote/wsl#_managing-extensions)
+`install-tools` installs missing IDs from [extensions.txt](config/vscode/extensions.txt). On WSL, open a VS Code window connected to Ubuntu and run the installer from its integrated terminal so the CLI uses the WSL extension host. If you ran the installer before opening that window, rerun it from the integrated terminal. [VS Code on WSL](https://code.visualstudio.com/docs/remote/wsl#_managing-extensions)
 
 ## Repository layout
 
@@ -112,9 +116,9 @@ Setup links [settings.json](vscode/settings.json) to `~/.vscode-server/data/Mach
 | --- | --- |
 | [setup](setup) | Apply user settings, links and the Bash loader |
 | [install-tools](install-tools) | Install shared tools and VS Code extensions |
-| [load.bash](load.bash), [starship.toml](starship.toml) | Shell startup and prompt |
-| [agents/](agents/) | Shared agent instructions, individual skills and Codex push rule |
-| [vscode/](vscode/) | Shared settings and extension IDs |
+| [load.bash](load.bash) | Shell startup |
+| [agents/](agents/) | Shared agent instructions and individual skills |
+| [config/](config/) | Starship prompt, Codex push rule, and VS Code settings and extension IDs |
 | [banner/](banner/) | Banner renderer and its artwork |
 | [.gitattributes](.gitattributes) | LF line endings |
 

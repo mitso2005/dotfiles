@@ -112,7 +112,7 @@ install_extensions() {
         else
             failures+=("$extension")
         fi
-    done < "$repo/vscode/extensions.txt"
+    done < "$repo/config/vscode/extensions.txt"
 
     # The remote CLI can report an installation error while exiting successfully.
     local verify_failed=0
