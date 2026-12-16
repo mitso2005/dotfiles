@@ -91,7 +91,9 @@ To share a skill, add a directory such as `agents/skills/my-skill/` containing `
 
 ### Push and attribution
 
-The shared instructions reserve remote repository changes, including opening pull requests, for you. Setup adds the [Codex prefix rule](config/codex/no-push.rules) under `~/.codex/rules/` and adds Claude Code Bash deny entries for direct `git push` commands. A compatibility symlink keeps existing Codex rule links working after an update. The Codex prefix rule matches `git push` and its arguments. Commands such as `git -C dir push`, `git -c key=value push`, the `gp` alias, and remote changes through connectors fall outside that prefix. The shared instructions cover those routes.
+The shared instructions reserve remote repository changes, including opening pull requests, for you. Setup links the [Codex push rule](config/codex/rules/no-push.rules) and any other `*.rules` files in [config/codex/rules/](config/codex/rules/) into `~/.codex/rules/`. Add new shared rules there and rerun setup. The local `default.rules` stays in place. A compatibility symlink keeps existing push-rule links working after an update.
+
+Setup also adds Claude Code Bash deny entries for direct `git push` commands. The Codex prefix rule matches `git push` and its arguments. Commands such as `git -C dir push`, `git -c key=value push`, the `gp` alias, and remote changes through connectors fall outside that prefix. The shared instructions cover those routes.
 
 Setup disables Claude's commit and pull request attribution text and session links. Codex removed the older `commit_attribution` setting before version 0.176.0. The shared instructions tell both agents to omit AI credit. [Claude attribution settings](https://code.claude.com/docs/en/settings-reference#attribution) · [Codex attribution removal](https://github.com/openai/codex/pull/22412)
 

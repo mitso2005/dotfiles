@@ -173,7 +173,10 @@ for skill in "$repo"/agents/skills/*/; do
     done
 done
 
-link_file "$repo/config/codex/no-push.rules" "$HOME/.codex/rules/no-push.rules"
+for rule in "$repo"/config/codex/rules/*.rules; do
+    [[ -f $rule && ${rule##*/} != default.rules ]] || continue
+    link_file "$rule" "$HOME/.codex/rules/${rule##*/}"
+done
 
 vscode_dir=
 kernel=$(uname -r)
