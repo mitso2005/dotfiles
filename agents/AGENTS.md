@@ -23,7 +23,7 @@ These apply to every project. A project's own instructions add to them.
 
 ## Chat updates
 - After every code change, briefly report in chat what changed, what it fixes or improves, and what it may affect or break.
-- End the update with one concise suggested Conventional Commit subject, such as `feat: add shared settings` or `feat!: move settings paths`.
+- End the update with one concise suggested Conventional Commit subject in UK English, such as `chore: organise shared rules` or `feat!: move settings paths`.
 
 ## Machine-specific instructions
 - If `~/.config/dotfiles/AGENTS.local.md` exists, is not empty and is not already loaded, read it before starting work.
