@@ -5,3 +5,18 @@ prefix_rule(
     match = ["git push", "git push origin main", "git push --force-with-lease"],
     not_match = ["git status", "git -C dir push", "git -c key=value push"],
 )
+
+prefix_rule(
+    pattern = ["gh", ["pr", "issue", "release", "repo", "gist", "label", "secret", "variable", "workflow", "run", "ruleset", "cache"], ["create", "merge", "close", "reopen", "edit", "comment", "review", "ready", "delete", "upload", "fork", "rename", "archive", "unarchive", "sync", "set", "remove", "transfer", "lock", "unlock", "pin", "unpin", "enable", "disable", "cancel", "rerun"]],
+    decision = "forbidden",
+    justification = "Remote repository changes are reserved for the user.",
+    match = ["gh pr create", "gh pr merge 12", "gh repo delete owner/name", "gh release upload v1 file"],
+    not_match = ["gh pr view", "gh pr diff 12", "gh pr checks", "gh issue list", "gh repo view"],
+)
+
+prefix_rule(
+    pattern = ["gh", "api"],
+    decision = "prompt",
+    justification = "gh api can change a remote repository. Confirm read-only use with the user.",
+    match = ["gh api repos/owner/name/pulls"],
+)

@@ -39,20 +39,18 @@ codex login status  # Run codex login if signed out
 codex
 ```
 
-State the task normally. The manager chooses the workers, can reuse a role for independent work, and keeps at most three worker threads open. Use `$multi-agent-dev` to select the workflow explicitly.
+State the task normally. The manager routes it by risk, briefs workers with shared acceptance criteria, chooses the workers, can reuse a role for independent work, and keeps at most three worker threads open. Use `$multi-agent-dev` to select the workflow explicitly.
 
 | Agent | Use |
 | --- | --- |
 | Manager (primary thread) | Handles small tasks, delegates when useful, integrates and verifies changes. |
 | [`frontend`](config/codex/agents/frontend.toml) | Builds and checks UI changes with Impeccable. |
-| [`developer`](config/codex/agents/developer.toml) | Makes focused backend, data and CLI changes with Ponytail. |
-| [`code_explorer`](config/codex/agents/code_explorer.toml) | Traces entry points, callers, dependencies and tests. |
-| [`tester`](config/codex/agents/tester.toml) | Exercises changed behaviour and relevant failure cases. |
+| [`worker`](config/codex/agents/worker.toml) | Makes focused backend, data and CLI changes with Ponytail. Replaces the built-in `worker`. |
+| [`explorer`](config/codex/agents/explorer.toml) | Traces entry points, callers, tests and likely edit points. Replaces the built-in `explorer`. |
+| [`tester`](config/codex/agents/tester.toml) | Checks each acceptance criterion and the relevant failure case. |
 | [`reviewer`](config/codex/agents/reviewer.toml) | Reviews diffs independently, with a security focus for sensitive changes. |
 | [`copywriter`](config/codex/agents/copywriter.toml) | Writes UI copy, documentation and changelogs. |
 | `default` (built-in) | Handles general-purpose assignments. |
-| `worker` (built-in) | Implements features and fixes. |
-| `explorer` (built-in) | Reads the codebase to gather context. |
 
 Use `/subagents` to switch threads, `/status` to check usage and permissions, and `/model` to check Sol and Luna after signing in. Run `codex update` if your CLI is behind.
 
@@ -61,13 +59,7 @@ Use `/subagents` to switch threads, `/status` to check usage and permissions, an
 
 Compare elapsed time, rework and allowance used on similar tasks during the one-week trial. [Usage dashboard](https://chatgpt.com/codex/settings/usage)
 
-If Impeccable or Ponytail is missing from `/skills`, paste this into Codex and restart the chat after installation.
-
-```text
-$skill-installer Install the missing standalone skills into ~/.agents/skills.
-Use pbakaus/impeccable at .agents/skills/impeccable and DietrichGebert/ponytail
-at skills/ponytail. Preserve existing copies.
-```
+The `frontend` and `worker` roles use the Impeccable and Ponytail plugins. Check they appear in `/skills`, and install them from `/plugins` if they are missing. Do not also install standalone copies.
 
 ### Roll back Codex roles and defaults
 

@@ -4,7 +4,7 @@ These apply to every project. A project's own instructions add to them.
 
 ## Git
 - Never push to a remote repository or otherwise change one, by any route. This includes `git push` in any form, `gh`, and GitHub connectors or MCP tools. Leave that to the user.
-- Commit only when the user asks. In the Codex development workflow, the primary thread may make local commits after verifying the changes and staging only work from the task. Workers hand back changes for the manager to commit.
+- Commit only when the user asks. In the Codex development workflow, only the primary thread commits, after verifying the changes and staging only work from the task. Workers hand back changes for the manager.
 - Commits must use the configured Git identity, `mitso2005`, as both author and committer. Never override the name or email.
 - Use Conventional Commits in UK English for Codex workflow commits.
 - Never credit Claude, Codex or any other AI tool in a commit or pull request. No co-author trailers and no "Generated with" lines.
