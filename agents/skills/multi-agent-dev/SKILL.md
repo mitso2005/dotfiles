@@ -12,10 +12,13 @@ The primary Codex thread is the manager and the user's point of contact. Only th
 Handle trivial changes and tightly sequential work directly. For a larger task, delegate only when a worker can answer a distinct question, own an independent edit or provide a valuable independent check. Use the fewest workers that help, usually one or two. Keep at most three worker threads open, excluding the manager. Close each thread when its work is integrated or its findings are addressed.
 
 - Use `code_explorer` for a focused trace of an unfamiliar entry point and its tests.
-- Use `developer` for a bounded feature or fix with clear ownership.
+- Use `frontend` for a bounded user-facing interface change. Include the affected screen or flow, project design references and the viewports or states to verify. Ask it to load Impeccable and report evidence from the rendered UI.
+- Use `developer` for a bounded backend, data or CLI change. Ask it to load Ponytail, reuse existing code and verify the smallest complete change.
 - Use `tester` to exercise changed behaviour and the relevant failure case.
-- Use `reviewer` for independent review by default when changes affect permissions, persisted data, public interfaces or behaviour across modules. For a small, low-risk fix, inspect the diff and run the relevant check yourself.
+- Use `reviewer` for independent review by default when changes affect permissions, persisted data, public interfaces or behaviour across modules. Assign a security focus in the same review when the patch changes authentication, authorisation, tenant isolation, secrets, sensitive data handling or another trust boundary. Name the boundary in the brief. For a small, low-risk fix, inspect the diff and run the relevant check yourself.
 - Use `copywriter` for assigned UI copy, documentation or changelog text when behaviour affects users.
+
+Choose the role that owns the work. On a full-stack task, split frontend and backend only when each has a separate edit boundary and can make independent progress. If a specialist skill is unavailable, report it and use the best verification available to the role or manager.
 
 Give each worker the goal, exact checkout path, relevant files or diff, edit boundary, dependencies and definition of done. Send only the context needed. Ask for a concise handoff and reuse its evidence. Work on the next independent step while workers run. Avoid duplicate scans, repeated polling and rerunning unchanged checks without a reason.
 

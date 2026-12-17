@@ -52,7 +52,17 @@ codex login status
 codex
 ```
 
-Setup merges the Sol/high manager defaults and three-worker cap into `${CODEX_HOME:-$HOME/.codex}/config.toml`, backs up edits and links the five [worker roles](config/codex/agents/). It leaves existing user roles in place and warns about collisions. Trusted project or profile settings can override the user defaults. The startup check validates configuration loading. Codex 0.166.0 accepts these settings and discovers the roles, but its bundled catalog lacks Sol metadata. Use `/model` to check Sol and Luna in your signed-in session and `codex update` if your CLI is behind. [Subagent configuration](https://learn.chatgpt.com/docs/agent-configuration/subagents) · [Plus model availability](https://learn.chatgpt.com/docs/pricing)
+Setup merges the Sol/high manager defaults and three-worker cap into `${CODEX_HOME:-$HOME/.codex}/config.toml`, backs up edits and links six [worker roles](config/codex/agents/). It leaves existing user roles in place and warns about collisions. Trusted project or profile settings can override the user defaults. The startup check validates configuration loading. Codex 0.166.0 accepts these settings and discovers the roles, but its bundled catalog lacks Sol metadata. Use `/model` to check Sol and Luna in your signed-in session and `codex update` if your CLI is behind. [Subagent configuration](https://learn.chatgpt.com/docs/agent-configuration/subagents) · [Plus model availability](https://learn.chatgpt.com/docs/pricing)
+
+When delegation helps, the manager can choose `frontend` with Impeccable for interface changes, `developer` with Ponytail for backend, data and CLI changes, and `reviewer` with a security focus when a patch changes a trust boundary.
+
+If Impeccable or Ponytail is missing from `/skills`, paste this into Codex to install the standalone skills, then start a new chat. [Impeccable install guide](https://github.com/pbakaus/impeccable#installation) · [Ponytail install guide](https://github.com/DietrichGebert/ponytail/blob/main/INSTALL.md)
+
+```text
+$skill-installer Install the missing standalone skills into ~/.agents/skills.
+Use pbakaus/impeccable at .agents/skills/impeccable and
+DietrichGebert/ponytail at skills/ponytail. Preserve existing copies.
+```
 
 - **Solo** — `$multi-agent-dev Run bash -n setup and report the result. Leave files alone.`
 - **Feature**, in a CLI project — `$multi-agent-dev Add a check-config command that validates the existing file format and reports the first error. Have a code_explorer trace config loading while you inspect the command tests. Review the public CLI change and exercise valid and malformed files.`
