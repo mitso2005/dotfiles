@@ -38,3 +38,36 @@ Use `--skip-tailscale` if Windows already runs Tailscale. On WSL, run `install-t
 The Codex push rule covers direct `git push`. Git options before `push`, aliases and other tools fall outside its scope.
 
 The optional Node.js banner uses [Bosphorus Mosque Skyline by ASCII Magic](https://www.ascii-magic.com/ascii/bosphorus-mosque-skyline). [MIT licence](banner/art/LICENSE)
+
+## Codex development workflow
+
+On Ubuntu or WSL, run the following from your dotfiles checkout. Sign in with ChatGPT if `codex login status` reports that you are signed out.
+
+```bash
+sudo apt install python3-tomlkit  # Included by install-tools on a fresh setup
+bash setup
+codex --version
+codex app-server --strict-config --print-startup-config
+codex login status
+codex
+```
+
+Setup merges the Sol/high manager defaults and three-worker cap into `${CODEX_HOME:-$HOME/.codex}/config.toml`, backs up edits and links the five [worker roles](config/codex/agents/). It leaves existing user roles in place and warns about collisions. Trusted project or profile settings can override the user defaults. The startup check validates configuration loading. Codex 0.166.0 accepts these settings and discovers the roles, but its bundled catalog lacks Sol metadata. Use `/model` to check Sol and Luna in your signed-in session and `codex update` if your CLI is behind. [Subagent configuration](https://learn.chatgpt.com/docs/agent-configuration/subagents) · [Plus model availability](https://learn.chatgpt.com/docs/pricing)
+
+- **Solo** — `$multi-agent-dev Run bash -n setup and report the result. Leave files alone.`
+- **Feature**, in a CLI project — `$multi-agent-dev Add a check-config command that validates the existing file format and reports the first error. Have a code_explorer trace config loading while you inspect the command tests. Review the public CLI change and exercise valid and malformed files.`
+
+Use `/subagents` to inspect worker threads or return to the manager. Use `/status` to check the active model, permissions and usage. For the one-week trial, compare elapsed time, rework and allowance used on similar solo and delegated tasks. Record allowance before and after each run using the [usage dashboard](https://chatgpt.com/codex/settings/usage).
+
+To roll back from this checkout, remove the installed links and edit the three settings back to their prior values using the backup path setup printed. If you made no later config edits, you can copy that backup over `$codex_home/config.toml` instead. For a fresh config, remove the two model defaults and the worker cap.
+
+```bash
+codex_home=${CODEX_HOME:-$HOME/.codex}
+for role in config/codex/agents/*.toml; do
+    target="$codex_home/agents/${role##*/}"
+    if [[ -L $target && $target -ef $role ]]; then unlink -- "$target"; fi
+done
+skill="$HOME/.agents/skills/multi-agent-dev"
+if [[ -L $skill && $skill -ef agents/skills/multi-agent-dev ]]; then unlink -- "$skill"; fi
+${EDITOR:-nano} "$codex_home/config.toml"
+```

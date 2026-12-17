@@ -34,6 +34,9 @@ for entry in git:git ssh:openssh-client gh:gh rg:ripgrep tmux:tmux curl:curl pyt
         packages+=("${entry#*:}")
     fi
 done
+if ! /usr/bin/python3 -c 'import tomlkit' 2>/dev/null; then
+    packages+=(python3-tomlkit)
+fi
 if [[ ! -s /etc/ssl/certs/ca-certificates.crt ]]; then
     packages+=(ca-certificates)
 fi

@@ -10,6 +10,7 @@ umask 077
 repo=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 local_config="$HOME/.config/dotfiles"
 local_agents="$local_config/AGENTS.local.md"
+codex_home=${CODEX_HOME:-$HOME/.codex}
 
 mkdir -p -- "$local_config" "$HOME/.claude"
 exec 9>>"$local_config/.setup.lock"
@@ -123,19 +124,28 @@ if [[ $current_name != "$git_name" || $current_email != "$git_email" ]]; then
     fi
 fi
 
-mkdir -p -- "$HOME/.codex/rules"
-codex_agents="$HOME/.codex/AGENTS.md"
+mkdir -p -- "$codex_home/rules"
+codex_agents="$codex_home/AGENTS.md"
 if [[ -f $codex_agents && ! -L $codex_agents && -s $codex_agents && ! -L $local_agents &&
       ( ! -e $local_agents || ( -f $local_agents && ! -s $local_agents ) ) ]]; then
     cp -- "$codex_agents" "$local_agents"
     printf 'Saved existing Codex instructions to %s\n' "$local_agents"
+    link_file "$repo/agents/AGENTS.md" "$codex_agents"
+elif [[ -f $codex_agents && -s $codex_agents && ! $codex_agents -ef $repo/agents/AGENTS.md ]]; then
+    # Keep both sets of local instructions active when the shared local notes already exist.
+    codex_import="Also read and follow the shared instructions at \`$repo/agents/AGENTS.md\`."
+    if ! grep -Fxq -- "$codex_import" "$codex_agents"; then
+        backup_file "$(realpath -- "$codex_agents")"
+        printf '\n%s\n' "$codex_import" >> "$codex_agents"
+    fi
+else
+    link_file "$repo/agents/AGENTS.md" "$codex_agents"
 fi
-link_file "$repo/agents/AGENTS.md" "$codex_agents"
 if [[ ! -e $local_agents && ! -L $local_agents ]]; then
     touch -- "$local_agents"
 fi
-if [[ -e $HOME/.codex/AGENTS.override.md || -L $HOME/.codex/AGENTS.override.md ]]; then
-    printf 'Warning: %s takes precedence over AGENTS.md in Codex.\n' "$HOME/.codex/AGENTS.override.md" >&2
+if [[ -e $codex_home/AGENTS.override.md || -L $codex_home/AGENTS.override.md ]]; then
+    printf 'Warning: %s takes precedence over AGENTS.md in Codex.\n' "$codex_home/AGENTS.override.md" >&2
 fi
 
 claude_agents="$HOME/.claude/CLAUDE.md"
@@ -160,6 +170,9 @@ for skill in "$repo"/agents/skills/*/; do
     [[ -f $skill/SKILL.md ]] || continue
     skill=${skill%/}
     for skills_dir in "$HOME/.claude/skills" "$HOME/.agents/skills"; do
+        if [[ ${skill##*/} == multi-agent-dev && $skills_dir == "$HOME/.claude/skills" ]]; then
+            continue
+        fi
         mkdir -p -- "$skills_dir"
         destination="$skills_dir/${skill##*/}"
         if [[ -L $destination && $skill -ef $destination ]]; then
@@ -175,7 +188,7 @@ done
 
 for rule in "$repo"/config/codex/rules/*.rules; do
     [[ -f $rule && ${rule##*/} != default.rules ]] || continue
-    link_file "$rule" "$HOME/.codex/rules/${rule##*/}"
+    link_file "$rule" "$codex_home/rules/${rule##*/}"
 done
 
 vscode_dir=
@@ -209,5 +222,7 @@ startup_line="[[ -r $loader ]] && source $loader"
 if ! grep -Fxq -e "$startup_line" -e "source $loader" -- "$HOME/.bashrc" 2>/dev/null; then
     printf '\n%s\n' "$startup_line" >> "$HOME/.bashrc"
 fi
+
+/usr/bin/python3 "$repo/config/codex/install-agents.py" "$codex_home" "$repo/config/codex/agents"
 
 printf 'Open a new terminal or run: source %s\n' "$loader"
