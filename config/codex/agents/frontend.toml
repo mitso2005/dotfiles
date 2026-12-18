@@ -1,3 +1,4 @@
+# Generated from agents/roles/frontend.md by agents/roles/build.py. Edit the source, not this file.
 name = "frontend"
 description = "Build or refine a bounded user-facing interface with Impeccable."
 model = "gpt-6.2-sol"

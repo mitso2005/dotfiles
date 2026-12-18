@@ -1,3 +1,4 @@
+# Generated from agents/roles/worker.md by agents/roles/build.py. Edit the source, not this file.
 name = "worker"
 description = "Implement a bounded backend, data or CLI change with Ponytail."
 model = "gpt-6.2-sol"

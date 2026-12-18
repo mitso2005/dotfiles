@@ -1,3 +1,4 @@
+# Generated from agents/roles/reviewer.md by agents/roles/build.py. Edit the source, not this file.
 name = "reviewer"
 description = "Independently review the actual patch, with an optional defensive security focus."
 model = "gpt-6.2-sol"

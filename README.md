@@ -28,7 +28,17 @@ Run `bash install-tools --skip-tailscale` if Windows handles Tailscale. Use a VS
 | `gb` / `gsw <branch>` / `gnb <branch>` | List branches / switch / create and switch |
 | `gf` / `gpl` / `gp` | Fetch / pull fast-forward only / push and set upstream if needed |
 
-## Codex
+## Codex and Claude Code agents
+
+Codex and Claude Code share one development workflow, [`multi-agent-dev`](agents/skills/multi-agent-dev/SKILL.md), and one set of roles. Each role lives in [`agents/roles`](agents/roles), which generates the Codex and Claude Code agent files. After editing a role, run:
+
+```bash
+python3 agents/roles/build.py
+```
+
+Commit the source and the generated files together. Setup warns if they drift apart.
+
+### Codex
 
 ```bash
 cd ~/.dotfiles
@@ -41,16 +51,16 @@ codex
 
 State the task normally. The manager routes it by risk, briefs workers with shared acceptance criteria, chooses the workers, can reuse a role for independent work, and keeps at most three worker threads open. Use `$multi-agent-dev` to select the workflow explicitly.
 
-| Agent | Use |
-| --- | --- |
-| Manager (primary thread) | Handles small tasks, delegates when useful, integrates and verifies changes. |
-| [`frontend`](config/codex/agents/frontend.toml) | Builds and checks UI changes with Impeccable. |
-| [`worker`](config/codex/agents/worker.toml) | Makes focused backend, data and CLI changes with Ponytail. Replaces the built-in `worker`. |
-| [`explorer`](config/codex/agents/explorer.toml) | Traces entry points, callers, tests and likely edit points. Replaces the built-in `explorer`. |
-| [`tester`](config/codex/agents/tester.toml) | Checks each acceptance criterion and the relevant failure case. |
-| [`reviewer`](config/codex/agents/reviewer.toml) | Reviews diffs independently, with a security focus for sensitive changes. |
-| [`copywriter`](config/codex/agents/copywriter.toml) | Writes UI copy, documentation and changelogs. |
-| `default` (built-in) | Handles general-purpose assignments. |
+| Agent | Use | Codex | Claude Code |
+| --- | --- | --- | --- |
+| Manager (primary thread) | Handles small tasks, delegates when useful, integrates and verifies changes. | Your model | Your model |
+| [`frontend`](agents/roles/frontend.md) | Builds and checks UI changes with Impeccable. | Sol, medium | Sonnet, medium |
+| [`worker`](agents/roles/worker.md) | Makes focused backend, data and CLI changes, with Ponytail in Codex. Replaces Codex's built-in `worker`. | Sol, medium | Sonnet, medium |
+| [`explorer`](agents/roles/explorer.md) | Traces entry points, callers, tests and likely edit points. Replaces Codex's built-in `explorer`. | Luna, high | Haiku, high |
+| [`tester`](agents/roles/tester.md) | Checks each acceptance criterion and the relevant failure case. | Sol, medium | Sonnet, medium |
+| [`reviewer`](agents/roles/reviewer.md) | Reviews diffs independently, with a security focus for sensitive changes. | Sol, high | Opus, high |
+| [`copywriter`](agents/roles/copywriter.md) | Writes UI copy, documentation and changelogs. | Luna, high | Haiku, high |
+| `default` (built-in) | Handles general-purpose assignments. | Your model | — |
 
 Use `/subagents` to switch threads, `/status` to check usage and permissions, and `/model` to check Sol and Luna after signing in. Run `codex update` if your CLI is behind.
 
@@ -61,7 +71,11 @@ Compare elapsed time, rework and allowance used on similar tasks during the one-
 
 The `frontend` and `worker` roles use the Impeccable and Ponytail plugins. Check they appear in `/skills`, and install them from `/plugins` if they are missing. Do not also install standalone copies.
 
-### Roll back Codex roles and defaults
+### Claude Code
+
+Setup links the skill into `~/.claude/skills` and the roles into `~/.claude/agents`. Run `/agents` to check that the six roles are listed. Claude Code only delegates when you ask, so start a task with `/multi-agent-dev` to use the roles. Without it, Claude follows the same criteria and checks on its own. Ponytail is not available in Claude Code.
+
+### Roll back the roles and defaults
 
 Remove the links and restore the model, reasoning and worker cap from the backup path printed by setup. Delete those settings if setup created them.
 
@@ -72,8 +86,13 @@ for role in config/codex/agents/*.toml; do
     target="$codex_home/agents/${role##*/}"
     if [[ -L $target && $target -ef $role ]]; then unlink -- "$target"; fi
 done
-skill="$HOME/.agents/skills/multi-agent-dev"
-if [[ -L $skill && $skill -ef agents/skills/multi-agent-dev ]]; then unlink -- "$skill"; fi
+for role in config/claude/agents/*.md; do
+    target="$HOME/.claude/agents/${role##*/}"
+    if [[ -L $target && $target -ef $role ]]; then unlink -- "$target"; fi
+done
+for skill in "$HOME/.agents/skills/multi-agent-dev" "$HOME/.claude/skills/multi-agent-dev"; do
+    if [[ -L $skill && $skill -ef agents/skills/multi-agent-dev ]]; then unlink -- "$skill"; fi
+done
 ${EDITOR:-nano} "$codex_home/config.toml"
 ```
 

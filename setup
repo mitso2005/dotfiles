@@ -170,9 +170,6 @@ for skill in "$repo"/agents/skills/*/; do
     [[ -f $skill/SKILL.md ]] || continue
     skill=${skill%/}
     for skills_dir in "$HOME/.claude/skills" "$HOME/.agents/skills"; do
-        if [[ ${skill##*/} == multi-agent-dev && $skills_dir == "$HOME/.claude/skills" ]]; then
-            continue
-        fi
         mkdir -p -- "$skills_dir"
         destination="$skills_dir/${skill##*/}"
         if [[ -L $destination && $skill -ef $destination ]]; then
@@ -184,6 +181,23 @@ for skill in "$repo"/agents/skills/*/; do
             ln -sT -- "$skill" "$destination"
         fi
     done
+done
+
+# Warn, without stopping setup, when generated agent files no longer match agents/roles.
+/usr/bin/python3 "$repo/agents/roles/build.py" --check || true
+
+mkdir -p -- "$HOME/.claude/agents"
+for agent in "$repo"/config/claude/agents/*.md; do
+    [[ -f $agent ]] || continue
+    destination="$HOME/.claude/agents/${agent##*/}"
+    if [[ -L $destination && $agent -ef $destination ]]; then
+        continue
+    fi
+    if [[ -e $destination || -L $destination ]]; then
+        printf 'Warning: leaving existing Claude Code agent at %s\n' "$destination" >&2
+    else
+        ln -sT -- "$agent" "$destination"
+    fi
 done
 
 for rule in "$repo"/config/codex/rules/*.rules; do
