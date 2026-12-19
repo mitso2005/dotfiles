@@ -16,6 +16,8 @@ mkdir -p -- "$local_config" "$HOME/.claude"
 exec 9>>"$local_config/.setup.lock"
 flock -x 9
 
+/usr/bin/python3 "$repo/config/ssh/install.py"
+
 python3 - "$HOME/.claude/settings.json" <<'PY'
 import json
 import os

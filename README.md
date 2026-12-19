@@ -96,6 +96,38 @@ done
 ${EDITOR:-nano} "$codex_home/config.toml"
 ```
 
+## SSH aliases
+
+Run `bash setup` to install shared MagicDNS aliases for Tailscale-connected devices.
+
+| Alias | Destination |
+| --- | --- |
+| `proxmox1`, `constantinople` | Constantinople Proxmox host (root) |
+| `proxmox2`, `thessaloniki`, `home-pve` | Thessaloniki Proxmox host (root) |
+| `codex-vm` | Development VM |
+| `second-brain` | Second Brain endpoint (an MCP identity may be a forced command, not a shell) |
+| `belisarius-l`, `belisarius-w`, `justinian`, `theodora` | Client devices; SSH requires an enabled server and valid authentication |
+
+The shared aliases are linked into `~/.config/dotfiles/ssh/tailscale.conf`.
+Your private `~/.config/dotfiles/ssh/active.conf` remains local and takes
+precedence when its Include comes first. Put actual IP overrides, login names,
+and key paths there; never commit the populated file or private keys. An
+[example](config/ssh/active.conf.example) is available. Existing specific SSH
+settings are preserved. If the SSH config is itself a symlink or has conflicting
+Include ordering, the installer prints manual instructions instead of rewriting it.
+
+Check effective configuration without connecting:
+
+```bash
+ssh -G proxmox1 | grep -E '^(hostname|user) '
+ssh -G codex-vm | grep -E '^(hostname|user) '
+python3 -m unittest discover -s config/ssh -p 'test_*.py'
+```
+
+Aliases require MagicDNS to resolve the destination, an SSH service, and an
+accepted host key. If short names do not resolve, set a verified `HostName`
+locally in `active.conf`; do not disable host-key verification.
+
 ## Local config
 
 Run `bash ~/.dotfiles/setup` after updating the checkout. Keep machine notes in `~/.config/dotfiles/AGENTS.local.md`. [Shared instructions](agents/AGENTS.md) · [Config and direct push rule](config/)
