@@ -1,0 +1,8 @@
+# Copy into your local ~/.config/dotfiles/ssh/active.conf only if it is absent.
+# Do not commit your populated active.conf, private keys or known_hosts.
+# This file is read before the shared MagicDNS aliases.
+#
+# Host example-server
+#     HostName example-server.example-tailnet.ts.net
+#     User your-local-user
+#     IdentityFile ~/.ssh/your-local-key
